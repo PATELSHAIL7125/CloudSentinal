@@ -202,6 +202,7 @@ export default function Header({
               value={theme}
               onChange={(e) => {
                 soundFX.playClick();
+                localStorage.setItem("cloudsentinel-theme", e.target.value);
                 onSelectTheme(e.target.value);
               }}
               title="Switch Visual Cloud Theme"

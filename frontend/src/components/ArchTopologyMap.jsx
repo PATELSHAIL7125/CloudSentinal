@@ -13,8 +13,7 @@ import {
   Cpu,
   CheckCircle2,
   AlertTriangle,
-} from "lucide-react";
-import { soundFX } from "../utils/audio";
+} from "lucide-react";import { soundFX } from "../utils/audio";
 
 export default function ArchTopologyMap({ busyTest, runs = [] }) {
   const [selectedNode, setSelectedNode] = useState(null);
@@ -88,6 +87,30 @@ export default function ArchTopologyMap({ busyTest, runs = [] }) {
       x: 75,
       y: 78,
     },
+    {
+      id: "r53",
+      label: "Route 53 DNS Resolver",
+      sub: "cloudsentinel-primary",
+      icon: Globe,
+      type: "dns",
+      status: busyTest === "dns-failover" ? "warning" : "online",
+      metrics: "TTL 60s • Health Check Failover Policy",
+      cloudBadge: "DNS FAILOVER",
+      x: 15,
+      y: 15,
+    },
+    {
+      id: "ssm",
+      label: "AWS Systems Manager",
+      sub: "SSM Agent • EC2 Nodes",
+      icon: Cpu,
+      type: "agent",
+      status: busyTest === "cpu-stress" || busyTest === "latency-inject" || busyTest === "memory-pressure" ? "busy" : "healthy",
+      metrics: "SSM Document • Run Command Target",
+      cloudBadge: "SSM AGENT",
+      x: 75,
+      y: 50,
+    },
   ];
 
   return (
@@ -132,6 +155,11 @@ export default function ArchTopologyMap({ busyTest, runs = [] }) {
           <line x1="45%" y1="75%" x2="75%" y2="30%" className={`topo-line ${busyTest === "stop-ec2" || busyTest === "terminate-ec2" ? "pulse-warning" : ""}`} filter="url(#glow)" />
           <line x1="45%" y1="75%" x2="75%" y2="78%" className={`topo-line ${busyTest === "cpu-stress" ? "pulse-warning" : ""}`} filter="url(#glow)" />
           <line x1="40%" y1="20%" x2="75%" y2="30%" className="topo-line" filter="url(#glow)" />
+          {/* Route53 → ALB */}
+          <line x1="18%" y1="18%" x2="18%" y2="43%" className={`topo-line ${busyTest === "dns-failover" ? "pulse-warning" : ""}`} filter="url(#glow)" strokeDasharray="4 2" />
+          {/* SSM → CW and SSM → EC2 */}
+          <line x1="75%" y1="52%" x2="75%" y2="76%" className={`topo-line ${busyTest === "cpu-stress" || busyTest === "memory-pressure" ? "pulse-warning" : ""}`} filter="url(#glow)" strokeDasharray="4 2" />
+          <line x1="75%" y1="48%" x2="75%" y2="32%" className={`topo-line ${busyTest === "latency-inject" ? "pulse-warning" : ""}`} filter="url(#glow)" strokeDasharray="4 2" />
 
           {/* Flow data particles along connection paths */}
           <circle cx="18%" cy="45%" r="4" className="cloud-data-dot d1" />

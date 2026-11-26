@@ -2,6 +2,9 @@
 
 PostgreSQL can replace this module by changing the repository implementation
 without changing the REST API. SQLite keeps local development zero-config.
+
+Changes:
+- Added duration_seconds column.
 """
 
 from __future__ import annotations
@@ -27,18 +30,24 @@ def initialize_database() -> None:
         database.execute(
             """
             CREATE TABLE IF NOT EXISTS test_runs (
-                id TEXT PRIMARY KEY,
-                test_name TEXT NOT NULL,
-                status TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                started_at TEXT,
-                finished_at TEXT,
-                exit_code INTEGER,
-                summary TEXT,
-                output TEXT NOT NULL DEFAULT ''
+                id               TEXT PRIMARY KEY,
+                test_name        TEXT NOT NULL,
+                status           TEXT NOT NULL,
+                created_at       TEXT NOT NULL,
+                started_at       TEXT,
+                finished_at      TEXT,
+                exit_code        INTEGER,
+                summary          TEXT,
+                output           TEXT NOT NULL DEFAULT '',
+                duration_seconds INTEGER
             )
             """
         )
+        # Migrate existing DB: add column if it doesn't exist yet
+        try:
+            database.execute("ALTER TABLE test_runs ADD COLUMN duration_seconds INTEGER")
+        except sqlite3.OperationalError:
+            pass  # column already exists
 
 
 def create_run(run_id: str, test_name: str) -> None:

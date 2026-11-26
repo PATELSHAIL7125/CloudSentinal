@@ -1,10 +1,34 @@
 import { Cpu, CheckCircle2, History, Shield, Cloud, CloudLightning, CloudCheck, CloudRain } from "lucide-react";
 
+/** Build a real SVG sparkline path from run history data */
+function buildSparkPath(values, w = 100, h = 22) {
+  if (!values || values.length < 2) return "";
+  const step = w / (values.length - 1);
+  return values.map((v, i) => {
+    const x = (i * step).toFixed(1);
+    const y = (h - 2 - v * (h - 4)).toFixed(1);
+    return `${i === 0 ? "M" : "L"}${x},${y}`;
+  }).join(" ");
+}
+
 export default function MetricCards({ tests, runs, confirmed, health }) {
   const totalRuns = runs.length;
   const passedRuns = runs.filter((r) => r.status === "passed").length;
   const failedRuns = runs.filter((r) => r.status === "failed").length;
   const passRate = totalRuns > 0 ? Math.round((passedRuns / totalRuns) * 100) : 100;
+
+  // Real sparkline data from last 12 runs
+  const last12 = [...runs].slice(0, 12).reverse();
+  const passSparkValues = last12.map(r => r.status === "passed" ? 1 : 0.1);
+  const runSparkValues  = last12.map((_, i) => (i + 1) / 12);
+  const rateSparkValues = last12.map((r, i) => {
+    const slice = last12.slice(0, i + 1);
+    const p = slice.filter(x => x.status === "passed").length;
+    return p / slice.length;
+  });
+  const passSparkPath = buildSparkPath(passSparkValues);
+  const runSparkPath  = buildSparkPath(runSparkValues);
+  const rateSparkPath = buildSparkPath(rateSparkValues);
 
   return (
     <section className="metrics-grid">
@@ -29,15 +53,14 @@ export default function MetricCards({ tests, runs, confirmed, health }) {
           <span className="metric-subtext">Active AWS Cloud Test Suites</span>
         </div>
         
-        {/* Sparkline Visual */}
+        {/* Sparkline Visual — real data */}
         <div className="sparkline-wrapper">
           <svg className="sparkline-svg" viewBox="0 0 100 25">
-            <path
-              d="M0,20 Q20,5 40,15 T80,8 T100,18"
-              fill="none"
-              stroke="var(--cyan-primary)"
-              strokeWidth="2"
-            />
+            {passSparkPath ? (
+              <path d={passSparkPath} fill="none" stroke="var(--cyan-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            ) : (
+              <path d="M0,20 Q20,5 40,15 T80,8 T100,18" fill="none" stroke="var(--cyan-primary)" strokeWidth="2" />
+            )}
           </svg>
         </div>
 
@@ -71,12 +94,11 @@ export default function MetricCards({ tests, runs, confirmed, health }) {
 
         <div className="sparkline-wrapper">
           <svg className="sparkline-svg" viewBox="0 0 100 25">
-            <path
-              d="M0,15 Q25,22 50,8 T75,18 T100,5"
-              fill="none"
-              stroke="var(--purple-accent)"
-              strokeWidth="2"
-            />
+            {runSparkPath ? (
+              <path d={runSparkPath} fill="none" stroke="var(--purple-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            ) : (
+              <path d="M0,15 Q25,22 50,8 T75,18 T100,5" fill="none" stroke="var(--purple-accent)" strokeWidth="2" />
+            )}
           </svg>
         </div>
 
@@ -111,12 +133,11 @@ export default function MetricCards({ tests, runs, confirmed, health }) {
 
         <div className="sparkline-wrapper">
           <svg className="sparkline-svg" viewBox="0 0 100 25">
-            <path
-              d="M0,18 Q30,4 60,10 T90,2 T100,12"
-              fill="none"
-              stroke="var(--emerald-accent)"
-              strokeWidth="2"
-            />
+            {rateSparkPath ? (
+              <path d={rateSparkPath} fill="none" stroke="var(--emerald-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            ) : (
+              <path d="M0,18 Q30,4 60,10 T90,2 T100,12" fill="none" stroke="var(--emerald-accent)" strokeWidth="2" />
+            )}
           </svg>
         </div>
 
